@@ -1,0 +1,369 @@
+:root {
+  /* Color */
+  --color-bg:        #0b0f12;
+  --color-surface:   #11161b;
+  --color-border:    #232b32;
+  --color-border-lt: #2c3640;
+  --color-text:      #e8ecee;
+  --color-text-dim:  #8b97a1;
+  --color-text-faint:#5a6670;
+  --color-signal:    #f5a623;   /* signal amber — the one accent */
+  --color-signal-dim:#7a5a22;
+  --color-error:     #e6645a;
+  --color-success:   #5ec990;
+
+  /* Type */
+  --font-display: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
+  --font-mono:     'IBM Plex Mono', 'SF Mono', Consolas, monospace;
+
+  /* Layout */
+  --radius: 3px;
+  --panel-width: 420px;
+}
+
+/* ===================================================================
+   RESET / BASE
+   =================================================================== */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-display);
+  -webkit-font-smoothing: antialiased;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 32px 20px;
+  position: relative;
+  overflow-x: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* ===================================================================
+   BACKDROP — faint scanning grid, the "monitoring" texture
+   =================================================================== */
+
+.grid-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-image:
+    linear-gradient(to right, var(--color-border) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--color-border) 1px, transparent 1px);
+  background-size: 48px 48px;
+  opacity: 0.18;
+  -webkit-mask-image: radial-gradient(circle at 50% 35%, black 0%, transparent 70%);
+  mask-image: radial-gradient(circle at 50% 35%, black 0%, transparent 70%);
+}
+
+/* ===================================================================
+   SHELL
+   =================================================================== */
+
+.auth-shell {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: var(--panel-width);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* ===================================================================
+   BRAND BLOCK
+   =================================================================== */
+
+.brand-block {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-signal);
+  position: relative;
+  flex-shrink: 0;
+}
+
+.pulse-dot::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--color-signal);
+  animation: pulse-ring 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes pulse-ring {
+  0%   { transform: scale(1);   opacity: 0.6; }
+  70%  { transform: scale(3.2); opacity: 0; }
+  100% { transform: scale(3.2); opacity: 0; }
+}
+
+.brand-name {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  color: var(--color-text);
+}
+
+.brand-tagline {
+  font-size: 13px;
+  color: var(--color-text-dim);
+  line-height: 1.5;
+  max-width: 320px;
+  margin: 0 auto;
+}
+
+/* ===================================================================
+   PANEL
+   =================================================================== */
+
+.panel {
+  width: 100%;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+/* ---- Tabs ---- */
+
+.tab-row {
+  display: flex;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.tab-btn {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: var(--color-text-faint);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 16px 0;
+  cursor: pointer;
+  position: relative;
+  transition: color 0.15s ease;
+}
+
+.tab-btn:hover {
+  color: var(--color-text-dim);
+}
+
+.tab-btn.is-active {
+  color: var(--color-signal);
+}
+
+.tab-btn.is-active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--color-signal);
+}
+
+.tab-btn:focus-visible {
+  outline: 2px solid var(--color-signal);
+  outline-offset: -2px;
+}
+
+/* ---- Forms ---- */
+
+.auth-form {
+  display: none;
+  flex-direction: column;
+  padding: 28px 28px 24px;
+}
+
+.auth-form.is-active {
+  display: flex;
+}
+
+.field-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-text-faint);
+  margin-bottom: 7px;
+  margin-top: 18px;
+}
+
+.auth-form .field-label:first-of-type {
+  margin-top: 0;
+}
+
+.field-input {
+  background: var(--color-bg);
+  border: 1px solid var(--color-border-lt);
+  border-radius: var(--radius);
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: 14px;
+  padding: 11px 12px;
+  width: 100%;
+  transition: border-color 0.15s ease;
+}
+
+.field-input::placeholder {
+  color: var(--color-text-faint);
+}
+
+.field-input:focus {
+  outline: none;
+  border-color: var(--color-signal);
+}
+
+.field-input:focus-visible {
+  outline: 2px solid var(--color-signal);
+  outline-offset: 1px;
+}
+
+.field-input.is-invalid {
+  border-color: var(--color-error);
+}
+
+/* ---- Status line (errors / success) ---- */
+
+.form-status {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.5;
+  min-height: 0;
+  overflow: hidden;
+  max-height: 0;
+  color: var(--color-error);
+  transition: max-height 0.2s ease;
+}
+
+.form-status.is-visible {
+  max-height: 60px;
+  margin-bottom: 4px;
+}
+
+.form-status.is-success {
+  color: var(--color-success);
+}
+
+/* ---- Submit button ---- */
+
+.submit-btn {
+  margin-top: 26px;
+  background: var(--color-signal);
+  border: none;
+  border-radius: var(--radius);
+  color: #1a1305;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 600;
+  padding: 12px 0;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+
+.submit-btn:hover {
+  background: #ffb43d;
+}
+
+.submit-btn:active {
+  transform: scale(0.99);
+}
+
+.submit-btn:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
+}
+
+.submit-btn:disabled {
+  background: var(--color-signal-dim);
+  color: var(--color-text-faint);
+  cursor: not-allowed;
+}
+
+.submit-btn.is-loading .btn-label {
+  opacity: 0.7;
+}
+
+/* ---- Footnote / links ---- */
+
+.form-footnote {
+  margin-top: 20px;
+  font-size: 13px;
+  color: var(--color-text-dim);
+  text-align: center;
+}
+
+.inline-link {
+  color: var(--color-signal);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+}
+
+.inline-link:hover {
+  border-bottom-color: var(--color-signal);
+}
+
+.inline-link:focus-visible {
+  outline: 2px solid var(--color-signal);
+  outline-offset: 2px;
+}
+
+/* ===================================================================
+   LEGAL LINE
+   =================================================================== */
+
+.legal-line {
+  margin-top: 24px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--color-text-faint);
+  text-align: center;
+  max-width: 320px;
+}
+
+/* ===================================================================
+   RESPONSIVE
+   =================================================================== */
+
+@media (max-width: 480px) {
+  .auth-form {
+    padding: 24px 20px 20px;
+  }
+
+  .brand-tagline {
+    max-width: 260px;
+  }
+}
